@@ -1,0 +1,482 @@
+```html
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analisis Kebergantungan AI dalam Jawapan Pelajar</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Roboto', sans-serif;
+            background-color: #f1f5f9;
+            color: #1e293b;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 350px;
+            max-height: 400px;
+            overflow: hidden;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 400px;
+            }
+        }
+        .flow-node {
+            background: #ffffff;
+            border-left: 4px solid #3b82f6;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            border-radius: 0.5rem;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            position: relative;
+        }
+        .flow-arrow {
+            text-align: center;
+            color: #94a3b8;
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+        }
+        .material-card {
+            background: #ffffff;
+            border-radius: 0.75rem;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            transition: box-shadow 0.3s ease;
+        }
+        .material-card:hover {
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+        /* Loader animasi */
+        .loader {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #8b5cf6;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+            display: inline-block;
+            vertical-align: middle;
+            margin-right: 10px;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <!-- PALETTE: Analitik Ceria | Latar #f1f5f9 | Permukaan #ffffff | Biru Utama #3b82f6 | Merah Bahaya #ef4444 | Hijau Kejayaan #10b981 | Kuning Amaran #f59e0b | Ungu Aksen #8b5cf6 -->
+    
+    <nav class="bg-blue-600 text-white shadow-md sticky top-0 z-50">
+        <div class="container mx-auto px-6 py-4 flex justify-between items-center">
+            <h1 class="text-xl font-bold tracking-wider uppercase">EduAnalytics</h1>
+            <span class="text-sm font-medium bg-blue-700 py-1 px-3 rounded-full">Laporan Tugasan Fizik</span>
+        </div>
+    </nav>
+
+    <header class="bg-white py-16 border-b border-gray-200">
+        <div class="container mx-auto px-6 text-center">
+            <h1 class="text-4xl md:text-5xl font-extrabold text-slate-800 mb-4 tracking-tight">Analisis Kebergantungan AI Pelajar</h1>
+            <p class="text-lg md:text-xl text-slate-600 max-w-3xl mx-auto leading-relaxed">
+                Penilaian komprehensif terhadap 6 jawapan pelajar bagi tugasan fizik sekolah menengah mengenai momentum dan daya impuls. Maklumat grafik ini memecahkan penanda linguistik dan konsep untuk membezakan usaha kognitif manusia yang asli berbanding kandungan janaan Model Bahasa Besar (LLM).
+            </p>
+        </div>
+    </header>
+
+    <main class="container mx-auto px-4 py-12">
+        
+        <section class="mb-16">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="material-card p-6 border-t-4 border-blue-500 text-center flex flex-col justify-center">
+                    <h3 class="text-slate-500 text-sm font-semibold uppercase tracking-wider mb-2">Jumlah Pelajar Dianalisis</h3>
+                    <p class="text-5xl font-extrabold text-slate-800">6</p>
+                </div>
+                <div class="material-card p-6 border-t-4 border-green-500 text-center flex flex-col justify-center">
+                    <h3 class="text-slate-500 text-sm font-semibold uppercase tracking-wider mb-2">Jawapan Manusia Asli</h3>
+                    <p class="text-5xl font-extrabold text-green-500">4</p>
+                </div>
+                <div class="material-card p-6 border-t-4 border-red-500 text-center flex flex-col justify-center">
+                    <h3 class="text-slate-500 text-sm font-semibold uppercase tracking-wider mb-2">Ditanda Penggunaan AI</h3>
+                    <p class="text-5xl font-extrabold text-red-500">2</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="mb-16">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-10 items-center">
+                <div class="order-2 lg:order-1 material-card p-6">
+                    <div class="chart-container">
+                        <canvas id="relianceDonut"></canvas>
+                    </div>
+                </div>
+                <div class="order-1 lg:order-2">
+                    <h2 class="text-3xl font-bold text-slate-800 mb-4">Gambaran Kelas: Jurang AI</h2>
+                    <p class="text-slate-600 mb-6 leading-relaxed">
+                        Objektif utama analisis ini adalah untuk menentukan tahap kebergantungan melampau kepada AI di dalam bilik darjah. Berdasarkan penilaian linguistik dan konseptual jawapan, data menunjukkan kebergantungan yang bercampur-campur.
+                    </p>
+                    <p class="text-slate-600 mb-6 leading-relaxed">
+                        Nasib baik, majoriti kelas (kira-kira 66.7%) menunjukkan bukti kerja bebas yang jelas. Pelajar-pelajar ini berinteraksi secara langsung dengan bahan pembelajaran, terbukti melalui corak penulisan remaja yang tipikal dan cabaran konsep yang biasa dengan soalan fizik. Walau bagaimanapun, kumpulan minoriti (33.3%) menghantar jawapan yang sangat sepadan dengan hasil janaan AI.
+                    </p>
+                    <div class="bg-blue-50 rounded-lg p-4 border-l-4 border-blue-500">
+                        <p class="text-blue-800 font-medium">Pengajaran Utama:</p>
+                        <p class="text-blue-700 text-sm mt-1">Walaupun terdapat penggunaan AI, kelas ini secara keseluruhannya tidak terlalu bergantung kepada LLM. Elemen asas manusia masih dominan dalam penghantaran tugasan.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="mb-16">
+            <h2 class="text-3xl font-bold text-slate-800 mb-4 text-center">Mengenal Pasti Elemen Manusia</h2>
+            <p class="text-slate-600 mb-10 text-center max-w-4xl mx-auto">
+                Membezakan antara pelajar dan AI memerlukan pencarian ketidaksempurnaan. Model AI menulis dengan tatabahasa tanpa cacat dan ketepatan konsep yang sempurna. Pelajar manusia, terutamanya ketika menangani konsep fizik yang mengelirukan, sering meninggalkan "cap jari" dalam teks mereka.
+            </p>
+            
+            <div class="grid grid-cols-1 lg:grid-cols-1 gap-8 material-card p-6">
+                <div class="chart-container">
+                    <canvas id="markersBarChart"></canvas>
+                </div>
+                <div class="mt-6 px-4">
+                    <p class="text-slate-600 leading-relaxed text-center">
+                        Carta di atas menggambarkan kekerapan penanda penulisan khusus yang dikenal pasti merentas 6 penghantaran. Kehadiran ralat konsep (terkena helah "momentum berkurang") dan kesalahan ejaan (seperti "dah" dan bukannya "dan") adalah petunjuk kuat bagi usaha manusia. Sebaliknya, kehadiran struktur ayat yang sempurna dan pemformatan yang sangat meragukan (seperti tajuk janaan AI) menandakan campur tangan bukan manusia.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <section class="mb-16">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-10 items-center">
+                <div>
+                    <h2 class="text-3xl font-bold text-slate-800 mb-4">Analisis Kedalaman vs. Kebarangkalian</h2>
+                    <p class="text-slate-600 mb-6 leading-relaxed">
+                        AI generatif cenderung untuk memberikan huraian berlebihan apabila diberikan gesaan mudah. Untuk menggambarkan perkara ini, kami memplot anggaran jumlah perkataan jawapan setiap pelajar berbanding kebarangkalian bahawa teks tersebut dijana oleh AI.
+                    </p>
+                    <p class="text-slate-600 mb-6 leading-relaxed">
+                        Pelajar yang diplot di bahagian bawah kiri (jumlah perkataan rendah, kebarangkalian AI rendah) mewakili jawapan remaja yang ringkas dan tipikal. Jumlah perkataan yang tinggi dipasangkan dengan kebarangkalian AI yang tinggi mewakili penanda klasik "huraian melampau" model seperti ChatGPT.
+                    </p>
+                    <div class="bg-purple-50 rounded-lg p-4 border-l-4 border-purple-500">
+                        <p class="text-purple-800 font-medium">Nota Anomali (Charan):</p>
+                        <p class="text-purple-700 text-sm mt-1">Titik data Charan berada pada kedudukan unik dengan jumlah perkataan yang rendah tetapi kebarangkalian AI yang tinggi. Ini berlaku kerana jawapan tersebut nampaknya salin tampal output AI yang tidak lengkap (hanya mengandungi tajuk janaan AI).</p>
+                    </div>
+                </div>
+                <div class="material-card p-6">
+                    <div id="scatterPlotly" style="width:100%; height:350px;"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SEKSYEN BAHARU: INTEGRASI GEMINI API -->
+        <section class="mb-16">
+            <div class="material-card p-8 border-t-4 border-purple-500">
+                <h2 class="text-3xl font-bold text-slate-800 mb-2 text-center">✨ Alat Analisis Pintar AI (Gemini)</h2>
+                <p class="text-slate-600 mb-8 text-center max-w-2xl mx-auto">Tampal jawapan pelajar baharu di bawah. AI Gemini akan segera menganalisis corak teks, menyemak konsep fizik, dan meneka sama ada ia tulisan manusia atau AI, berserta cadangan maklum balas untuk guru.</p>
+                
+                <div class="max-w-4xl mx-auto">
+                    <textarea id="ai-input" class="w-full h-40 p-4 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500 mb-4 text-slate-700" placeholder="Contoh: Saya rasa jawapan rakan saya tepat kerana bila lutut bengkok, masa bertambah dan momentum kurang..."></textarea>
+                    
+                    <p id="error-message" class="text-red-500 text-sm mb-4 hidden font-medium"></p>
+                    
+                    <div class="text-center">
+                        <button id="btn-analyze" class="bg-purple-600 hover:bg-purple-700 text-white font-bold py-3 px-8 rounded-full shadow-lg transform transition hover:scale-105 flex items-center justify-center mx-auto">
+                            ✨ Mula Analisis
+                        </button>
+                    </div>
+
+                    <div id="loading-state" class="hidden mt-8 text-center bg-purple-50 p-6 rounded-lg border border-purple-100">
+                        <div class="loader"></div>
+                        <span class="text-purple-700 font-medium">Gemini sedang memproses jawapan... Sila tunggu sebentar.</span>
+                    </div>
+
+                    <div id="result-container" class="hidden mt-8 text-left bg-slate-50 p-6 rounded-lg border border-slate-200">
+                        <!-- Keputusan API akan dipaparkan di sini -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="mb-16">
+            <h2 class="text-3xl font-bold text-slate-800 mb-8 text-center">Metodologi: Aliran Kerja Pengesanan</h2>
+            
+            <div class="max-w-3xl mx-auto">
+                <div class="flow-node border-slate-300">
+                    <h4 class="font-bold text-slate-800 text-lg">Langkah 1: Pengambilan Jawapan</h4>
+                    <p class="text-slate-600 text-sm mt-1">Ekstrak teks jawapan pelajar untuk teori fizik bahagian (a) dan reka bentuk inovasi bahagian (b).</p>
+                </div>
+                <div class="flow-arrow">&#8595;</div>
+                
+                <div class="flow-node border-purple-500">
+                    <h4 class="font-bold text-purple-800 text-lg">Langkah 2: Semakan Struktur & Linguistik</h4>
+                    <p class="text-slate-600 text-sm mt-1">Imbas untuk tatabahasa yang sempurna, penyambung logik yang kompleks ("Manakala", "Oleh itu"), atau format yang meragukan (seperti tajuk besar). Jika ada, tandakan kebarangkalian AI yang tinggi.</p>
+                </div>
+                <div class="flow-arrow">&#8595;</div>
+                
+                <div class="flow-node border-blue-500">
+                    <h4 class="font-bold text-blue-800 text-lg">Langkah 3: Semakan Konsep Fizik</h4>
+                    <p class="text-slate-600 text-sm mt-1">Nilai kefahaman tentang helah soalan. Adakah pelajar tersalah setuju bahawa "momentum berkurang"? AI jarang membuat kesilapan fizik peringkat sekolah menengah ini.</p>
+                </div>
+                <div class="flow-arrow">&#8595;</div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-4">
+                    <div class="material-card p-6 border-t-4 border-green-500 bg-green-50">
+                        <h4 class="font-bold text-green-800 text-center mb-2">Keputusan: Manusia</h4>
+                        <p class="text-green-700 text-sm text-center">Mengandungi kesalahan ejaan, ringkas, dan cabaran konsep biasa. Pelajar mencuba secara bebas.</p>
+                    </div>
+                    <div class="material-card p-6 border-t-4 border-red-500 bg-red-50">
+                        <h4 class="font-bold text-red-800 text-center mb-2">Keputusan: AI</h4>
+                        <p class="text-red-700 text-sm text-center">Pelaksanaan tanpa cacat, penerangan inovasi yang berlebihan, dan pembetulan konsep yang sangat bersistematik.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="bg-slate-900 py-8 text-center border-t-4 border-blue-500 mt-12">
+        <div class="container mx-auto px-6">
+            <h2 class="text-2xl font-bold text-white mb-4">Cadangan Akhir</h2>
+            <p class="text-slate-400 max-w-2xl mx-auto mb-6 text-sm">
+                Berdasarkan analisis, tindakan susulan secara lisan di dalam kelas adalah disyorkan untuk Yoshen dan Charan bagi mengesahkan kefahaman mereka tanpa merujuk kertas jawapan. Bagi keseluruhan kelas, satu sesi ulang kaji tertumpu kepada perbezaan antara "perubahan momentum" dan "kadar perubahan momentum" (daya impuls) amat disarankan untuk memperbetulkan salah faham yang meluas.
+            </p>
+            <p class="text-slate-500 text-xs uppercase tracking-widest font-semibold">Dijana melalui Metodologi EduAnalytics</p>
+        </div>
+    </footer>
+
+    <script>
+        // --- LOGIK GEMINI API ---
+        const apiKey = ""; 
+        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
+
+        async function fetchGeminiWithRetry(payload, maxRetries = 5) {
+            const delays = [1000, 2000, 4000, 8000, 16000];
+            for (let i = 0; i < maxRetries; i++) {
+                try {
+                    const response = await fetch(apiUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    if (!response.ok) throw new Error(`HTTP ralat: ${response.status}`);
+                    return await response.json();
+                } catch (error) {
+                    if (i === maxRetries - 1) throw error;
+                    await new Promise(resolve => setTimeout(resolve, delays[i]));
+                }
+            }
+        }
+
+        document.getElementById('btn-analyze').addEventListener('click', async () => {
+            const inputText = document.getElementById('ai-input').value.trim();
+            const errorMsg = document.getElementById('error-message');
+            const loadingState = document.getElementById('loading-state');
+            const resultContainer = document.getElementById('result-container');
+            const btn = document.getElementById('btn-analyze');
+
+            if (!inputText) {
+                errorMsg.textContent = "Sila masukkan teks jawapan pelajar sebelum menganalisis.";
+                errorMsg.classList.remove('hidden');
+                return;
+            }
+
+            errorMsg.classList.add('hidden');
+            resultContainer.classList.add('hidden');
+            loadingState.classList.remove('hidden');
+            btn.disabled = true;
+            btn.classList.add('opacity-50', 'cursor-not-allowed');
+
+            const systemPrompt = `Anda ialah pakar pendidikan fizik dan penganalisis AI. Tugas anda adalah menganalisis jawapan pelajar dalam Bahasa Melayu. 
+Topik soalan: "Melompat dan membengkokkan lutut semasa mendarat. Adakah membengkokkan lutut mengurangkan perubahan momentum?"
+Kesalahan lazim manusia: Mengatakan "ya, perubahan momentum berkurang" kerana keliru dengan "daya hentakan berkurang kerana masa bertambah".
+Tugas anda:
+1. Analisis teks ini. Cari tanda-tanda janaan AI (tatabahasa melampau sempurna, sangat panjang, membetulkan kesilapan fizik dengan sangat akademik) ATAU tulisan manusia (ringkas, ada taipo/slanga, jatuh ke dalam perangkap salah faham momentum).
+2. Keluarkan keputusan: MENGGUNAKAN AI atau HASIL MANUSIA.
+3. Beri alasan ringkas kenapa.
+4. Berikan sedikit ayat "Cadangan Maklum Balas Guru" untuk diberikan kepada pelajar tersebut.
+PENTING: Jawab menggunakan tag HTML tulen seperti <div>, <h3 class="text-lg font-bold text-slate-800">, <p class="mb-3">, <ul class="list-disc pl-5">, <li class="mb-1">. JANGAN gunakan blok markdown (seperti \`\`\`html). Warnakan teks keputusan dengan kelas Tailwind (cth: text-red-600 untuk AI, text-green-600 untuk Manusia).`;
+
+            const payload = {
+                contents: [{ parts: [{ text: `Teks jawapan pelajar: "${inputText}"` }] }],
+                systemInstruction: { parts: [{ text: systemPrompt }] }
+            };
+
+            try {
+                const response = await fetchGeminiWithRetry(payload);
+                const generatedText = response.candidates?.[0]?.content?.parts?.[0]?.text || "<p>Gagal mengekstrak analisis.</p>";
+                resultContainer.innerHTML = generatedText;
+                resultContainer.classList.remove('hidden');
+            } catch (error) {
+                resultContainer.innerHTML = `<div class="bg-red-50 text-red-600 p-4 border border-red-200 rounded-lg"><strong>Ralat Panggilan API:</strong> Tidak dapat berhubung dengan perkhidmatan Gemini selepas beberapa cubaan. Pastikan API Key wujud di bahagian belakang (backend runtime).</div>`;
+                resultContainer.classList.remove('hidden');
+            } finally {
+                loadingState.classList.add('hidden');
+                btn.disabled = false;
+                btn.classList.remove('opacity-50', 'cursor-not-allowed');
+            }
+        });
+        // --- TAMAT LOGIK GEMINI API ---
+
+        // Fungsi Membungkus Label (Wajib)
+        function wrapLabel(label) {
+            if (label.length <= 16) return label;
+            let words = label.split(' ');
+            let lines = [];
+            let currentLine = '';
+            words.forEach(word => {
+                if ((currentLine + word).length > 16) {
+                    if (currentLine) lines.push(currentLine.trim());
+                    currentLine = word + ' ';
+                } else {
+                    currentLine += word + ' ';
+                }
+            });
+            if (currentLine) lines.push(currentLine.trim());
+            return lines;
+        }
+
+        const commonOptions = {
+            maintainAspectRatio: false,
+            responsive: true,
+            plugins: {
+                tooltip: {
+                    callbacks: {
+                        title: function(tooltipItems) {
+                            const item = tooltipItems[0];
+                            let label = item.chart.data.labels[item.dataIndex];
+                            if (Array.isArray(label)) {
+                              return label.join(' ');
+                            } else {
+                              return label;
+                            }
+                        }
+                    }
+                },
+                legend: {
+                    labels: {
+                        font: {
+                            family: "'Roboto', sans-serif"
+                        }
+                    }
+                }
+            }
+        };
+
+        const donutCtx = document.getElementById('relianceDonut').getContext('2d');
+        new Chart(donutCtx, {
+            type: 'doughnut',
+            data: {
+                labels: [wrapLabel('Usaha Manusia Asli'), wrapLabel('Besar Kemungkinan Janaan AI')],
+                datasets: [{
+                    data: [4, 2],
+                    backgroundColor: ['#10b981', '#ef4444'],
+                    borderWidth: 0,
+                    hoverOffset: 4
+                }]
+            },
+            options: {
+                ...commonOptions,
+                cutout: '65%',
+                plugins: {
+                    ...commonOptions.plugins,
+                    legend: {
+                        position: 'bottom'
+                    }
+                }
+            }
+        });
+
+        const barCtx = document.getElementById('markersBarChart').getContext('2d');
+        new Chart(barCtx, {
+            type: 'bar',
+            data: {
+                labels: [
+                    wrapLabel('Ralat Konsep (Terkena Helah)'),
+                    wrapLabel('Kesalahan Taipo & Ejaan'),
+                    wrapLabel('Tatabahasa & Struktur Sempurna'),
+                    wrapLabel('Format Tajuk Meragukan')
+                ],
+                datasets: [{
+                    label: 'Bilangan Pelajar Memiliki Ciri Ini',
+                    data: [3, 4, 1, 1],
+                    backgroundColor: [
+                        '#3b82f6', 
+                        '#3b82f6', 
+                        '#8b5cf6', 
+                        '#8b5cf6'  
+                    ],
+                    borderRadius: 6
+                }]
+            },
+            options: {
+                ...commonOptions,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: { stepSize: 1 }
+                    },
+                    x: {
+                        grid: { display: false }
+                    }
+                }
+            }
+        });
+
+        const plotlyData = [{
+            x: [20, 35, 35, 40, 20, 120], 
+            y: [0, 10, 0, 20, 80, 95], 
+            text: ['AL-AMRU', 'Muhammad Nabeel', 'Gowtham Suresh', 'Syarifuddin', 'Charan (Tidak Lengkap)', 'Yoshen'],
+            mode: 'markers+text',
+            type: 'scattergl',
+            textposition: 'top center',
+            marker: {
+                size: 14,
+                color: [0, 10, 0, 20, 80, 95],
+                colorscale: [
+                    ['0.0', '#10b981'],
+                    ['0.5', '#f59e0b'],
+                    ['1.0', '#ef4444']
+                ],
+                showscale: true,
+                colorbar: {
+                    title: 'Risiko AI',
+                    thickness: 15
+                }
+            }
+        }];
+
+        const plotlyLayout = {
+            margin: { t: 20, r: 20, b: 50, l: 50 },
+            xaxis: { 
+                title: 'Anggaran Jumlah Perkataan',
+                zeroline: false,
+                gridcolor: '#e2e8f0'
+            },
+            yaxis: { 
+                title: 'Kebarangkalian AI (%)',
+                zeroline: false,
+                gridcolor: '#e2e8f0',
+                range: [-10, 110]
+            },
+            paper_bgcolor: 'rgba(0,0,0,0)',
+            plot_bgcolor: 'rgba(0,0,0,0)',
+            font: { family: "'Roboto', sans-serif", color: '#475569' }
+        };
+
+        const plotlyConfig = {
+            displayModeBar: false,
+            responsive: true
+        };
+
+        Plotly.newPlot('scatterPlotly', plotlyData, plotlyLayout, plotlyConfig);
+    </script>
+</body>
+</html>
+
+
+```
